@@ -34,13 +34,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Install & Build Android APK
         working-directory: mobile-android
         run: |
           npm install
           npx cap add android
           npx cap sync android
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
