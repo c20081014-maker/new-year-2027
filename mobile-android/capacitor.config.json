@@ -1,9 +1,0 @@
-{
-  "appId": "com.bluehour.ny2027",
-  "appName": "2027元旦晚会",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
-}
