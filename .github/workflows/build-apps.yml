@@ -10,6 +10,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sync root update (ZIP or index.html)
+        shell: pwsh
+        run: |
+          if (Test-Path "ny2027_github_project.zip") {
+            Expand-Archive -Path "ny2027_github_project.zip" -DestinationPath "." -Force
+          }
+          if (Test-Path "index.html") {
+            Copy-Item "index.html" "desktop-win/index.html" -Force
+            Copy-Item "index.html" "mobile-android/www/index.html" -Force
+          }
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -27,6 +37,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sync root update (ZIP or index.html)
+        run: |
+          if [ -f "ny2027_github_project.zip" ]; then
+            unzip -o ny2027_github_project.zip -d .
+          fi
+          if [ -f "index.html" ]; then
+            cp -f index.html desktop-win/index.html
+            cp -f index.html mobile-android/www/index.html
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -34,13 +53,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: android-actions/setup-android@v3
       - name: Install & Build Android APK
         working-directory: mobile-android
         run: |
           npm install
           npx cap add android
           npx cap sync android
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
